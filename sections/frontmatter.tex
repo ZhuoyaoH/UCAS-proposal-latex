@@ -1,0 +1,47 @@
+% !TeX root = ../main.tex
+% 封面与填表说明沿用开题报告表式，实际填写时核对培养单位的当年要求。
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+\pagenumbering{gobble}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north,inner sep=0pt] at ([yshift=-42mm]current page.north)
+    {\includegraphics[width=128mm]{assets/ucas-logo.png}};
+  \node[anchor=north,inner sep=0pt] at ([yshift=-73.5mm]current page.north)
+    {\songti\bfseries\fontsize{26bp}{36bp}\selectfont 研究生学位论文开题报告};
+  \node[anchor=north west,inner sep=0pt] at ([xshift=44.5mm,yshift=-154.5mm]current page.north west) {%
+    \begin{minipage}{122mm}
+      \linespread{1}\songti\bfseries\fontsize{15bp}{31.2bp}\selectfont
+      \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+      报告题目\CoverField{98mm}{\ReportTitle}\par
+      \ifx\ReportTitleSecond\empty\else
+        \hspace*{60bp}\CoverField{98mm}{\ReportTitleSecond}\par
+      \fi
+      学生姓名\CoverField{40mm}{\StudentName}学号\CoverField{47mm}{\StudentNumber}\par
+      指导教师\CoverField{40mm}{\SupervisorName}职称\CoverField{47mm}{\SupervisorRank}\par
+      学位类别\CoverField{98mm}{\DegreeCategory}\par
+      学科专业\CoverField{98mm}{\MajorName}\par
+      研究方向\CoverField{98mm}{\ResearchDirection}\par
+      研究所（院系）\CoverField{82mm}{\InstituteName}\par
+      填表日期\CoverField{98mm}{\ReportDate}
+    \end{minipage}};
+  \node[anchor=south,inner sep=0pt] at ([yshift=35mm]current page.south)
+    {\songti\bfseries\fontsize{15bp}{22bp}\selectfont 中国科学院大学制};
+\end{tikzpicture}
+\null
+\end{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north,inner sep=0pt] at ([yshift=-39mm]current page.north)
+    {\songti\bfseries\fontsize{18bp}{27bp}\selectfont 填\enspace 表\enspace 说\enspace 明};
+  \node[anchor=north west,inner sep=0pt] at ([xshift=31.75mm,yshift=-59mm]current page.north west) {%
+    \begin{minipage}{\textwidth}
+      \linespread{1}\songti\fontsize{12bp}{23bp}\selectfont
+\begin{enumerate}[label=\arabic*.,leftmargin=21bp,labelsep=9bp,itemsep=0pt,parsep=0pt,topsep=0pt]
+  \item 本表内容须真实、完整、准确。
+  \item “学位类别”名称：学术型学位填写哲学博士、教育学博士、理学博士、工学博士、农学博士、医学博士、管理学博士，哲学硕士、经济学硕士、法学硕士、教育学硕士、文学硕士、理学硕士、工学硕士、农学硕士、医学硕士、管理学硕士等；专业学位填写工程博士、工程硕士、工商管理硕士（MBA）、应用统计硕士、翻译硕士、应用心理硕士、农业推广硕士、工程管理硕士、药学硕士等。
+  \item “学科专业”名称：学术型学位填写“二级学科”全称；专业学位填写“培养领域”全称。
+\end{enumerate}
+    \end{minipage}};
+\end{tikzpicture}
+\null\clearpage

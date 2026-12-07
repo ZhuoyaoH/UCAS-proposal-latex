@@ -1,0 +1,217 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{proposal}[2026/12/07 UCAS proposal example layout]
+\RequirePackage[left=31.75mm,right=31.75mm,top=25.4mm,bottom=25.4mm,footskip=10mm]{geometry}
+\RequirePackage{fontspec}
+% 优先使用本机 Word 自带的宋体/黑体；不复制或分发字体文件。
+% Windows 已安装宋体/黑体时直接使用；其余环境回退到 TeX Live 的 Fandol。
+\IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Simsun.ttc}{
+  \setCJKmainfont[Path=/Applications/Microsoft Word.app/Contents/Resources/DFonts/,FontIndex=0,AutoFakeBold=2.2]{Simsun.ttc}
+  \setCJKfamilyfont{zhsong}[Path=/Applications/Microsoft Word.app/Contents/Resources/DFonts/,FontIndex=0,AutoFakeBold=2.2]{Simsun.ttc}
+}{
+  \IfFontExistsTF{SimSun}{
+    \setCJKmainfont[AutoFakeBold=2.2]{SimSun}
+    \setCJKfamilyfont{zhsong}[AutoFakeBold=2.2]{SimSun}
+  }{
+    \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+    \setCJKfamilyfont{zhsong}[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+  }
+}
+\IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/SimHei.ttf}{
+  \setCJKsansfont[Path=/Applications/Microsoft Word.app/Contents/Resources/DFonts/,AutoFakeBold=1.5]{SimHei.ttf}
+  \setCJKfamilyfont{zhhei}[Path=/Applications/Microsoft Word.app/Contents/Resources/DFonts/,AutoFakeBold=1.5]{SimHei.ttf}
+}{
+  \IfFontExistsTF{SimHei}{
+    \setCJKsansfont[AutoFakeBold=1.5]{SimHei}
+    \setCJKfamilyfont{zhhei}[AutoFakeBold=1.5]{SimHei}
+  }{
+    \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+    \setCJKfamilyfont{zhhei}[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+  }
+}
+\providecommand{\songti}{\CJKfamily{zhsong}}
+\providecommand{\heiti}{\CJKfamily{zhhei}}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\RequirePackage{graphicx,tikz,enumitem,booktabs,tabularx,amsmath,exscale,anyfontsize}
+\RequirePackage{xurl}
+\RequirePackage{fancyhdr,tocloft,refcount,lastpage}
+\RequirePackage[american]{babel}
+\RequirePackage{csquotes}
+\newif\ifProposalNumeric
+\DeclareOption{numeric}{\ProposalNumerictrue}
+\ProcessOptions\relax
+\ifProposalNumeric
+\RequirePackage[backend=biber,style=gb7714-2015,sorting=none,
+  maxbibnames=3,minbibnames=3,maxcitenames=2,mincitenames=1,
+  gbnamefmt=lowercase,gbtype=false]{biblatex}
+\ExecuteBibliographyOptions[article]{doi=false,url=false}
+\DefineBibliographyStrings{english}{andothersincite={等}}
+\DeclareSourcemap{\maps[datatype=bibtex]{
+  \map{\step[fieldsource=langid,final]\step[fieldset=language,origfieldval]}
+}}
+\DeclareDelimFormat[cite,citeauthor]{andothersdelim}{\addspace}
+\DeclareDelimFormat[bib,biblist]{finalnamedelim}{\addcomma\space}
+\newcommand{\reportcite}{\cite}
+\newcommand{\reporttextcite}[1]{\citeauthor{#1}\cite{#1}}
+\else
+\RequirePackage[backend=biber,style=apa,maxcitenames=2,mincitenames=1,
+  pluralothers=false,uniquelist=false,sortlocale=zh__pinyin]{biblatex}
+\DeclareLanguageMapping{american}{american-apa}
+% 正文引文用全角圆括号，文末著录用半角圆括号。
+\renewcommand*{\bibleftparen}{\blx@postpunct\iftoggle{blx@bibliography}{(}{（}}
+\renewcommand*{\bibrightparen}{\blx@postpunct\iftoggle{blx@bibliography}{)}{）}\midsentence}
+% 括号内按年份升序；文末沿用原有的作者排序。
+% 文末的语种分组不参与正文同处多篇的按年排序。
+\DeclareSortingTemplate{report-year}{
+  \sort{\field{sortyear}\field{year}}
+  \sort{\field{sortname}\field{author}\field{editor}}
+  \sort{\field{sorttitle}\field{title}}
+}
+\DeclareSourcemap{\maps[datatype=bibtex]{
+  \map{\step[fieldsource=langid,match=\regexp{^chinese$},final]
+    \step[fieldset=presort,fieldvalue={aa}]}
+}}
+\AtBeginRefsection{\GenRefcontextData{sorting=report-year,sortingnamekeytemplatename=apasortcite}}
+\AtEveryCite{\localrefcontext[sorting=report-year,sortingnamekeytemplatename=apasortcite]}
+% 文末仅列前三位作者，作者全名仍保存在文献库中。
+\RequirePackage{xpatch}
+\DeclareNameFormat{proposal-first-three}{%
+  \ifnumless{\value{listcount}}{4}
+    {\usebibmacro{name:apa:family-given}
+       {\namepartfamily}{\namepartgiven}{\namepartgiveni}{\namepartprefix}{\namepartsuffix}}{}%
+  \ifnumequal{\value{listcount}}{3}
+    {\ifboolexpr{test {\iffieldequalstr{langid}{chinese}} or test {\ifkeyword{chinese}}}{\addcomma\space 等}{\addcomma\space\biblcstring{andothers}}}{}}
+\xpatchbibmacro{author}
+  {\printnames[apaauthor][-\value{listtotal}]{author}}
+  {\ifnumgreater{\value{author}}{3}
+     {\printnames[proposal-first-three][1-3]{author}}
+     {\printnames[apaauthor]{author}}}
+  {}{\PackageError{proposal}{Cannot apply bibliography author format}{}}
+% 文末主编超过三位时只排前三位，保留原有姓名顺序和主编角色标记。
+\DeclareNameWrapperFormat{default}{%
+  \ifboolexpr{test \ifbibliography and test {\ifnumgreater{\value{listtotal}}{3}}
+    and (test {\ifcurrentname{editor}} or test {\ifcurrentname{editora}}
+      or test {\ifcurrentname{editorb}} or test {\ifcurrentname{editorc}})}
+    {\defcounter{liststop}{3}#1\addcomma\space\bibstring{andothers}}
+    {#1}}
+% 正文引用省略多位作者时，中英文文献统一用“等”。
+\letbibmacro{proposal:original-andothers}{name:andothers}
+\renewbibmacro*{name:andothers}{%
+  \ifcitation
+    {\ifboolexpr{test {\ifnumequal{\value{listcount}}{\value{liststop}}}
+                 and test \ifmorenames}{\addspace 等}{}}
+    {\usebibmacro{proposal:original-andothers}}}
+\DeclareDelimFormat[parencite]{nameyeardelim}{\addcomma\space}
+% 期刊的卷期后以冒号引出页码或文章号。
+\DeclareFieldFormat[article]{journaltitle}{#1}
+\DeclareFieldFormat[article]{volume}{#1}
+\DeclareFieldFormat[article]{eid}{#1}
+\xpatchbibmacro{journal+issuetitle}
+  {\setunit{\addcomma\addspace}\printfield{eid}}
+  {\setunit{\addcolon\space}\printfield{eid}}
+  {}{\PackageError{proposal}{Cannot format journal article identifiers}{}}
+\AtEveryBibitem{%
+  \ifentrytype{article}
+    {\renewcommand*{\revsdnamepunct}{}%
+     \renewcommand*{\bibinitperiod}{}%
+     \renewcommand*{\bibpagespunct}{\addcolon\space}}
+    {}}
+\DeclareDelimFormat[bib]{finalnamedelim}{\ifentrytype{article}
+  {\addcomma\space}{\printdelim[biblist]{finalnamedelim}}}
+% 软件及项目报告：保留版本/报告号的原有括号及大小写。
+\DeclareFieldFormat[misc]{title}{\mkbibemph{#1}\isdot}
+\DeclareFieldFormat[misc]{titleaddon}{#1}
+\newcommand{\reportcite}{\parencite}
+\newcommand{\reporttextcite}{\textcite}
+\fi
+% 中文作者的正文引用从两位开始使用“等”；姓名仍在文末完整参与排印。
+\DeclareSourcemap{\maps[datatype=bibtex]{
+  \map{\step[fieldsource=author,match=\regexp{\p{Han}},final]
+    \step[fieldset=options,fieldvalue={,maxcitenames=1},append]}
+}}
+\DeclareDelimFormat[cite,parencite,textcite,citeauthor]{finalnamedelim}{\addspace\&\space}
+\addto\captionsamerican{\renewcommand{\contentsname}{目录}\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}}
+\setlength{\bibhang}{24bp}% 小四号的两个汉字符
+\setlength{\bibitemsep}{0pt}
+\setlength{\bibparsep}{0pt}
+\AtBeginBibliography{\sloppy}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000
+\clubpenalty=10000
+\counterwithout{equation}{section}
+\counterwithout{figure}{section}
+\counterwithout{table}{section}
+\renewcommand{\theequation}{\arabic{equation}}
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\RequirePackage{caption,flafter}
+\captionsetup{font={small,bf},labelsep=space}
+\captionsetup[figure]{name=图}
+\newcommand{\PanelTitleFont}{\normalfont\fontsize{10.5bp}{13bp}\selectfont\bfseries}
+\captionsetup[table]{name=表}
+% Prefer the call site, then a later page top. flafter forbids an earlier top.
+\def\fps@figure{!ht}
+\def\fps@table{!ht}
+% 兼容旧稿的三个参数：中文题名、旧英文题名、标签。新稿直接用 \caption 与 \label。
+\newcommand{\FigureCaption}[3]{\caption{#1}\label{#3}}
+\newcommand{\TableCaption}[3]{\caption{#1}\label{#3}}
+\RequirePackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={研究生学位论文开题报告},pdfauthor={}}
+\setlength{\parindent}{24bp}
+\setlength{\parskip}{7.8bp}
+\linespread{1.25}
+% 本报告以 section 为章，章前排完上一章的浮动图表并换页。
+\AddToHook{cmd/section/before}{\clearpage}
+\ctexset{
+  section={format=\heiti\bfseries\fontsize{15bp}{22.5bp}\selectfont,
+    number=\arabic{section},aftername={.\enspace},beforeskip=7.8bp,afterskip=7.8bp},
+  subsection={format=\heiti\bfseries\fontsize{14bp}{21bp}\selectfont,
+    number=\arabic{section}.\arabic{subsection},aftername=\enspace,beforeskip=7.8bp,afterskip=7.8bp},
+  subsubsection={format=\songti\bfseries\fontsize{12bp}{18bp}\selectfont,
+    number=\arabic{section}.\arabic{subsection}.\arabic{subsubsection},aftername=\enspace,beforeskip=7.8bp,afterskip=7.8bp}
+}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\fancypagestyle{body}{%
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+  \fancyfoot[C]{\songti\fontsize{10.5bp}{13bp}\selectfont 第\,\thepage\,页，共\,\pageref*{LastPage}\,页}
+}
+\pagestyle{body}
+\fancypagestyle{contents}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}\fancyfoot[C]{\fontsize{10.5bp}{13bp}\selectfont\thepage}}
+
+% 目录条目逐级缩进。
+\renewcommand{\contentsname}{目录}
+\renewcommand{\cfttoctitlefont}{\hfill\heiti\bfseries\fontsize{18bp}{27bp}\selectfont}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\setlength{\cftbeforetoctitleskip}{7.8bp}
+\setlength{\cftaftertoctitleskip}{24bp}
+\renewcommand{\cftsecfont}{\songti\mdseries\fontsize{12bp}{22bp}\selectfont}
+\renewcommand{\cftsecpagefont}{\normalfont\fontsize{12bp}{22bp}\selectfont}
+\renewcommand{\cftsubsecfont}{\songti\mdseries\fontsize{12bp}{22bp}\selectfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont\fontsize{12bp}{22bp}\selectfont}
+\renewcommand{\cftsubsubsecfont}{\songti\mdseries\fontsize{12bp}{22bp}\selectfont}
+\renewcommand{\cftsubsubsecpagefont}{\normalfont\fontsize{12bp}{22bp}\selectfont}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftsubsubsecaftersnum}{.}
+\renewcommand{\cftsecleader}{\normalfont\cftdotfill{\cftdotsep}}
+\renewcommand{\cftdotsep}{1}
+\setlength{\cftbeforesecskip}{0bp}
+\setlength{\cftbeforesubsecskip}{0bp}
+\setlength{\cftbeforesubsubsecskip}{0bp}
+\cftsetindents{section}{2em}{1.3em}
+\cftsetindents{subsection}{4em}{2em}
+\cftsetindents{subsubsection}{6em}{2.8em}
+\cftsetpnumwidth{2em}
+\cftsetrmarg{2.5em}
+
+% CoverField：定宽带下划线的封面输入栏，超长信息请手动拆分题目。
+\newcommand{\CoverField}[2]{\makebox[0pt][l]{\rule[-3bp]{#1}{0.4bp}}\makebox[#1][c]{#2}}
+% ProposalContents：目录独立编号；正文页码从 1 开始。
+\newcommand{\ProposalContents}{%
+  \clearpage\hypersetup{pageanchor=true}\pagenumbering{Roman}\pagestyle{contents}
+  \begingroup\setlength{\parskip}{0pt}\linespread{1}\fontsize{12bp}{22bp}\selectfont
+  \tableofcontents
+  \endgroup\clearpage\pagenumbering{arabic}\pagestyle{body}
+}

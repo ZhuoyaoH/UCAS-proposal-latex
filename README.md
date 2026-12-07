@@ -1,0 +1,21 @@
+# 国科大开题报告 LaTeX 模板
+
+解压 ZIP，打开 `main.tex` 所在的文件夹。
+
+## 改哪里
+
+- [info.tex](info.tex) 填写封面题目、姓名、导师和培养单位。
+- [sections/body.tex](sections/body.tex) 把各章示例、图表和进度表换成自己的内容。
+- [references.bib](references.bib) 填写参考文献，在正文中用 `\reportcite{文献键}` 引用。
+
+## 怎么编译
+
+安装完整版 TeX Live（macOS 可用 MacTeX），在上述文件夹打开终端，运行
+
+```sh
+latexmk -xelatex main.tex
+```
+
+编译完成后打开 `build/main.pdf`。修改后重新运行同一条命令即可。
+
+封面个人信息、正文中的研究方案和示例数据均为虚构，仅供排版参考。如有侵权，请联系修改或删除。

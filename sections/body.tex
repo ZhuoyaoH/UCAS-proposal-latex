@@ -1,0 +1,141 @@
+% !TeX root = ../main.tex
+% 全文是同一个教学示例。图形和表格数值用于演示研究设计和排版。
+\section{选题的背景及意义}
+夏季晴天，卫星热红外影像常能分辨出公园与周边街区的地表温差。对同一座公园，若参照区覆盖了河道或邻近绿地，得到的温差可能小于以连续建成区为参照时的估计值。城市热环境研究已从植被丰度、地表覆盖和观测地点的局地气候分区等角度刻画这类空间差异\reportcite{stewart2012,weng2004}。
+
+本研究拟回答一个具体问题：在遥感影像、过境时刻和公园边界都相同的条件下，改变周边参照区的选取方式，会使公园地表温差的估计改变多少？这一结果有助于解释采用不同参照区的研究为何会对同一座公园给出不同估计。研究对象限定为晴空过境时的地表辐射温度。评价步行者所在高度的空气温度，还需要相应高度的实测资料。
+
+\section{国内外研究现状}
+\subsection{城市绿地降温的地面观测}
+\reporttextcite{zhang2015}结合气象站与野外试验资料，比较了北京不同类型绿地的降温表现。使用这类观测时，要同时注明测温高度、观测时刻及参照站点的位置，才能解释温差代表的空间范围。
+\subsection{植被覆盖与地表温度的遥感研究}
+热红外影像提供卫星过境时的地表温度（LST），可以在同一景影像上同时比较公园与周边街区。\reporttextcite{weng2004}比较了植被丰度与地表温度的关系，为理解城市内部的温度差异提供了遥感依据。
+\subsection{城市形态与观测地点的可比性}
+局地气候分区（LCZ）根据地表覆盖和建筑形态描述观测地点\reportcite{stewart2012}。即使两个像元到公园边界的距离相同，一处可能位于连续街区，另一处可能邻近大片绿地。参照区的覆盖类型应随温差估计一并记录。
+\subsection{城市热岛的尺度与背景气候}
+已有卫星研究比较了不同城市地表组成对应的白天和夜间热岛强度\reportcite{wang2018}。城市与郊区的温差还会随背景气候而变化\reportcite{zhao2014}。公园与邻近街区的温差属于城市内部的比较，解释时应给出参照范围。
+\subsection{现有研究的不足}
+对一座公园给出一个温差值，仍无法判断其中有多少取决于参照区的选取。要量化这种影响，需要对同一景影像、同一座公园做成对计算，保留两次计算中发生变化的像元。
+
+\section{研究内容与预期成果}
+本研究的目标是量化参照区的选择对公园地表温差估计的影响。拟给出每座公园在两种参照定义下的温差及有效样本数，汇总配对差的中位数和四分位距。若某种定义下有效像元过少，则单列该样本，说明可用公园数量如何随筛选条件变化。
+\subsection{公园与周边参照区的界定}
+在公园边界外划定同一缓冲区，两次估计分别选用全部有效陆地像元和其中的建成区像元。两组计算共用园内像元。
+\subsection{同日地表温差的配对估计}
+在同一景影像中分别求园内及两个参照区的均温。对每座公园计算两次温差估计之差，并记录各组有效像元数，使同日比较能够追溯到实际入选的样本。
+\subsection{参照定义对不同公园的影响}
+先汇总同一公园多个过境日的配对差，再比较各公园的差异。结合公园周边的绿地与建成区占比，判断参照定义对哪些公园的估计影响较大。
+\subsection{边界与样本筛选的敏感性}
+逐项改变缓冲距离、边缘像元归属和有效样本数下限。在两种定义均有足够样本的公园中重新计算，同时登记各组被排除的公园及原因。
+\subsection{创新点}
+固定园内像元，只改变参照区定义，检验温差估计的改变量是否集中在周边绿地占比较高的公园。保留像元清单以复查排序变化。
+\subsection{成果表现形式}
+交付逐公园配对估计表、参照区示意图和处理脚本。表中保留公园标识、过境日期和有效像元数，另列因缺测或参照像元过少而排除的日期。
+
+\section{研究方法与技术路线}
+\subsection{总体技术路线}
+先对齐温度网格、公园边界和覆盖类别，再构建两种参照掩膜。逐公园和过境日计算配对温差，改变筛选条件检验结果的稳定性。
+\subsection{研究数据}
+\subsubsection{热红外地表温度产品}
+选取暖季晴空影像，用产品的比例因子和偏移量换算地表温度。
+\subsubsection{公园边界与标识}
+用入口和岸线核准边界，各过境日沿用相同的公园标识。
+\subsubsection{地表覆盖分类}
+将覆盖类别归并为建成区、其他陆地和水体，对齐温度网格。
+\subsubsection{产品质量标志}
+依产品质量标志剔除云和异常像元，分别统计园内外有效比例。
+\subsubsection{影像日期与景号记录}
+每次配对保留景号、过境日期和公园标识。同一公园同一天有多幅影像时，记录所选景号及依据，使两种参照定义始终对应同一次过境。
+\subsection{研究方案}
+\subsubsection{参照像元筛选与地表温差计算}
+图~\ref{fig:reference} 中，(a) 选入园外绿地及建成区，(b) 仅保留建成区。两次计算使用相同的四个园内像元，温差的变化来自参照区。
+\begin{figure}
+  \centering
+  \input{sections/reference-grid}
+  \caption{公园温差估计的参照像元选择；（a）全部有效陆地像元；（b）仅建成区像元。}
+  \label{fig:reference}
+\end{figure}
+
+计算时保存两组参照像元的行列号，以便复查哪些像元被排除。
+
+对每个过境日，先分别统计园内和参照区的有效像元数，再计算两组地表温度的算术平均值。若缺测像元集中在一侧，则记录其空间位置，以便区分地表覆盖筛选和云掩膜造成的样本变化。用式~\eqref{eq:contrast} 定义地表温差：
+\begin{equation}
+  \Delta T = \overline{T}_{\mathrm{ref}}-\overline{T}_{\mathrm{park}} .
+  \label{eq:contrast}
+\end{equation}
+两项均值分别取自参照区和园内。$\Delta T>0$ 表示公园地表较凉。
+\subsubsection{配对差异与敏感性检验}
+表~\ref{tab:paired} 用同一组教学数据演示配对计算。将参照区从全部有效陆地改为建成区后，参照均温升高了 1.2~K，园内均温相同，因而估计的公园温差也增加了 1.2~K。
+\begin{table}
+  \centering
+  \caption{两种参照定义下的地表温差（教学数据）}
+  \label{tab:paired}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    参照定义 & 园内均温（K） & 参照均温（K） & 温差（K） \\
+    \midrule
+    全部有效陆地 & 302.0 & 304.0 & 2.0 \\
+    仅建成区     & 302.0 & 305.2 & 3.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+实际分析将以公园为单位汇总多个过境日的配对差，再比较公园之间的分布。对宽度不同的缓冲区，先比较同一批可配对的公园，再列出新增或失去的样本，区分温差变化与样本组成变化。
+\subsection{可行性分析}
+温差估计只需要两个同日空间均值，可先在少量影像上逐像元核对。若某座公园在多数日期都缺少合格的参照像元，则报告该公园的有效日期比例，并据此限定可以解释的季节和区域。
+
+\section{已有研究基础}
+\begingroup
+\setlength{\parskip}{4.5bp}
+\subsection{参照像元筛选算例}
+图~\ref{fig:reference} 给出了可逐格核对的掩膜。两种定义下，中央四个公园像元完全相同，第二组参照像元均包含在第一组中。这两个条件可用来检查以后生成的真实影像掩膜。
+\subsection{温差计算与符号核验}
+表~\ref{tab:paired} 中的园内均温均为 302.0~K，两个参照区的均温分别为 304.0 和 305.2~K。按式~\eqref{eq:contrast} 手算即可得到 2.0 和 3.2~K，供核对程序的相减方向与结果单位。
+\subsection{配对结果的复核依据}
+示例将参照定义、两个均温与温差并列在同一行。每行结果可由原始均温重算，两行使用同一个园内均温也可直接核对。真实数据采用相同记录形式时，还可用公园标识和景号回查对应掩膜。
+
+\par\endgroup
+
+\section{研究工作计划与进度安排}
+表~\ref{tab:schedule} 给出六个月的示例计划。第 2 月末先用手算结果核对程序，确认温差方向和单位后再批量计算。若合格影像不足，将依据实际覆盖日期调整分析时段。
+\begin{table}
+  \centering
+  \caption{研究工作计划与进度安排}
+  \label{tab:schedule}
+  \small
+  \renewcommand{\arraystretch}{1.65}
+  \begin{tabular}{>{\centering\arraybackslash}m{0.19\linewidth}>{\centering\arraybackslash}m{0.55\linewidth}>{\centering\arraybackslash}m{0.14\linewidth}}
+    \toprule[1.5pt]
+    时间 & 工作内容和要求 & 完成情况 \\
+    \midrule[1pt]
+    第 1 至 2 月 & 核对数据来源和覆盖时段，在少量公园逐例核验温差 & 待开展 \\
+    第 3 至 4 月 & 固定掩膜规则，输出逐公园逐日的配对估计及排除清单 & 待开展 \\
+    第 5 月 & 比较缓冲距离和有效样本阈值对估计结果的影响 & 待开展 \\
+    第 6 月 & 完成初稿，从图表逐项回查入选样本与处理记录 & 待开展 \\
+    \bottomrule[1.5pt]
+  \end{tabular}
+\end{table}
+
+\section{参考文献}
+\printbibliography[heading=none]
+
+\section*{附录 A\quad 中英文缩略语对照表}
+\addcontentsline{toc}{section}{附录 A\texorpdfstring{\quad}{ }中英文缩略语对照表}
+表~\ref{tab:abbreviations} 汇总正文所用的两个缩略语。LST 表示温度变量，LCZ 表示描述观测地点的分类体系。
+\begin{table}
+  \centering
+  \caption{城市公园温差研究中的中英文缩略语}
+  \label{tab:abbreviations}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.09}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.205\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+    \toprule
+    \textbf{缩略语} & \textbf{英文全称} & \textbf{中文名称或释义} \\
+    \midrule
+    LCZ & Local Climate Zone & 局地气候分区 \\
+    LST & Land Surface Temperature & 地表温度 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

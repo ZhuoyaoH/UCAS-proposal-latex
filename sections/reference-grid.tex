@@ -1,0 +1,21 @@
+% !TeX root = ../main.tex
+% 灰色表示选入参照区，白色表示排除；两幅图使用同一公园。
+\begin{tikzpicture}[x=5.8mm,y=5.8mm,font=\small]
+  \foreach \paneloffset/\panel in {0/a,9/b}{
+    \begin{scope}[shift={(\paneloffset,0)}]
+      \fill[black!23] (0,0) rectangle (6,4);
+      \if b\panel
+        \foreach \x/\y in {0/2,1/2,1/3,4/0,5/0,5/1}{
+          \fill[white] (\x,\y) rectangle ++(1,1);
+        }
+      \fi
+      \fill[teal!55!black] (2,1) rectangle (4,3);
+      \draw[step=1,black!60,thin] (0,0) grid (6,4);
+      \node[anchor=east,inner sep=1pt,font=\PanelTitleFont] at (-0.08,3.68) {(\panel)};
+    \end{scope}
+  }
+  \foreach \x/\tone/\legendtext in {0/teal!55!black/公园,5/black!23/参照像元,10/white/剔除像元}{
+    \draw[draw=black!60,fill=\tone] (\x,-1) rectangle ++(0.55,0.55);
+    \node[anchor=west] at (\x+0.65,-0.72) {\legendtext};
+  }
+\end{tikzpicture}

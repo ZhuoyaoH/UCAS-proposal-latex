@@ -1,0 +1,13 @@
+% 使用项目配方 latexmk (XeLaTeX + Biber) 编译。
+% !TeX encoding = UTF-8
+\RequirePackage{fix-cm}
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+% 改为 \usepackage[numeric]{proposal} 即可切换为顺序编码制。
+\usepackage{proposal}
+\addbibresource{references.bib}
+\input{info}
+\begin{document}
+\input{sections/frontmatter}
+\ProposalContents
+\input{sections/body}
+\end{document}
