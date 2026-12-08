@@ -20,7 +20,7 @@ latexmk -xelatex main.tex
 
 ## 在 Overleaf 上编辑
 
-1. [下载模板 ZIP](https://github.com/ZhuoyaoH/ucas-proposal-latex/archive/refs/heads/main.zip)，在 Overleaf 首页选择 **New Project → Upload Project**，上传压缩包。
+1. [下载模板 ZIP](https://github.com/ZhuoyaoH/UCAS-proposal-latex/archive/refs/heads/main.zip)，在 Overleaf 首页选择 **New Project → Upload Project**，上传压缩包。
 2. 确认 `main.tex` 在项目根目录。如果文件都在 `ucas-proposal-latex-main/` 里，把里面的文件和子目录一起移到根目录。
 3. 打开左下角的 **Settings → Compiler**，将编译器设为 **XeLaTeX**，主文件（**Main document**）选 `main.tex`，再点 **Recompile**。
 
